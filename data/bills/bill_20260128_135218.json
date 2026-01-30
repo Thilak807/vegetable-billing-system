@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-01-28T13:52:18.951985",
+  "staff": "staff1",
+  "items": [
+    {
+      "id": 5,
+      "name": "Cucumber",
+      "price": 20,
+      "quantity": 1,
+      "unit": "piece",
+      "image": "https://images.unsplash.com/photo-1590781033100-9f60a05a013d?w=300&h=300&fit=crop"
+    }
+  ],
+  "total": 20,
+  "payment_method": "Cash"
+}

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegetable Billing System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="home-page">
+    <header class="header">
+        <div class="header-content">
+            <h1>🛒 Fresh Vegetables Store</h1>
+            <a href="/login" class="btn btn-sm btn-logout">Staff Login</a>
+        </div>
+    </header>
+
+    <div class="home-container">
+        <div class="hero-section">
+            <h2>Welcome to Our Vegetable Store</h2>
+            <p>Fresh, Quality Vegetables at Best Prices</p>
+        </div>
+
+        <div class="products-section">
+            <h2>Our Products</h2>
+            <div id="productsGrid" class="products-grid">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <p>Ready to buy? Login as staff member to process payments.</p>
+            <a href="/login" class="btn btn-primary btn-large">
+                👤 Staff Login
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Load and display products
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+        });
+
+        function loadProducts() {
+            fetch('/api/products')
+                .then(response => response.json())
+                .then(data => {
+                    displayProducts(data);
+                })
+                .catch(error => console.error('Error loading products:', error));
+        }
+
+        function displayProducts(products) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card-home';
+                card.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image-large" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect fill=%22%23ddd%22 width=%22150%22 height=%22150%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2250%22 text-anchor=%22middle%22 dy=%22.3em%22%3E🥕%3C/text%3E%3C/svg%3E'">
+                    <h3 class="product-name">${product.name}</h3>
+                    <p class="product-unit">Per ${product.unit}</p>
+                    <p class="product-price-large">₹${product.price}</p>
+                    <p class="product-info">Click to view details</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+    </script>
+
+    <style>
+        .home-page {
+            background-color: var(--light-color);
+        }
+
+        .home-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 60px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero-section h2 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .hero-section p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .products-section h2,
+        .cta-section {
+            text-align: center;
+            margin: 40px 0 30px 0;
+        }
+
+        .products-section h2 {
+            font-size: 28px;
+            color: var(--dark-color);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .product-card-home {
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .product-image-large {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            background-color: var(--light-color);
+            margin-bottom: 10px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin: 10px 0;
+            color: var(--dark-color);
+        }
+
+        .product-unit {
+            font-size: 13px;
+            color: #999;
+            margin: 5px 0;
+        }
+
+        .product-price-large {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 15px 0;
+        }
+
+        .product-info {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .cta-section {
+            background: white;
+            padding: 40px 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .cta-section p {
+            font-size: 18px;
+            color: var(--dark-color);
+            margin-bottom: 20px;
+        }
+
+        .btn-large {
+            padding: 15px 40px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h2 {
+                font-size: 24px;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .product-image-large {
+                font-size: 60px;
+            }
+        }
+    </style>
+</body>
+</html>

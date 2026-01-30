@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt - Vegetable Billing System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="receipt-page">
+    <div class="receipt-container">
+        <div class="receipt-content">
+            <!-- Header -->
+            <div class="receipt-header">
+                <h1>🛒 VEGETABLE BILLING</h1>
+                <p>RECEIPT</p>
+            </div>
+
+            <!-- Receipt Info -->
+            <div class="receipt-info">
+                <div class="info-row">
+                    <span>Bill ID:</span>
+                    <span>{{ bill_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span>Date & Time:</span>
+                    <span id="timestamp"></span>
+                </div>
+                <div class="info-row">
+                    <span>Staff:</span>
+                    <span>{{ bill.staff }}</span>
+                </div>
+                <div class="info-row">
+                    <span>Payment Method:</span>
+                    <span>{{ bill.payment_method }}</span>
+                </div>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <!-- Items -->
+            <div class="receipt-items">
+                <h3>Items Purchased</h3>
+                <table class="receipt-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in bill.get('items', []) %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.quantity }} {{ item.unit }}</td>
+                            <td>₹{{ item.price }}</td>
+                            <td>₹{{ (item.quantity * item.price)|round(2) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <!-- Summary -->
+            <div class="receipt-summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>₹{{ bill.total }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (0%):</span>
+                    <span>₹0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>TOTAL AMOUNT:</span>
+                    <span>₹{{ bill.total }}</span>
+                </div>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <!-- Footer -->
+            <div class="receipt-footer">
+                <p>Thank you for your purchase!</p>
+                <p>Please visit again</p>
+                <p id="receiptTime" style="font-size: 12px; margin-top: 10px;"></p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="receipt-actions">
+                <button class="btn btn-primary btn-block" onclick="printReceipt()">
+                    🖨️ Print Receipt
+                </button>
+                <button class="btn btn-success btn-block" onclick="newBilling()">
+                    ➕ New Billing
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatDateTime(isoString) {
+            const date = new Date(isoString);
+            const options = {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            return date.toLocaleDateString('en-IN', options);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const bill = {{ bill|tojson }};
+            const timestamp = formatDateTime(bill.timestamp);
+            document.getElementById('timestamp').textContent = timestamp;
+            document.getElementById('receiptTime').textContent = 'Printed: ' + new Date().toLocaleString('en-IN');
+        });
+
+        function printReceipt() {
+            window.print();
+        }
+
+        function newBilling() {
+            window.location.href = '/billing';
+        }
+
+        // Auto-print on load (optional - comment out if not needed)
+        // window.addEventListener('load', function() {
+        //     setTimeout(() => {
+        //         window.print();
+        //     }, 500);
+        // });
+    </script>
+</body>
+</html>

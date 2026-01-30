@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counter Login - Vegetable Billing System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🛒 Vegetable Billing System</h1>
+                <p>Counter Staff Login</p>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="staffName">Staff Name:</label>
+                    <select id="staffName" class="form-control" required>
+                        <option value="">-- Select Staff --</option>
+                        <option value="staff1">Staff 1</option>
+                        <option value="staff2">Staff 2</option>
+                        <option value="staff3">Staff 3</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="pin">PIN:</label>
+                    <input 
+                        type="password" 
+                        id="pin" 
+                        class="form-control pin-input" 
+                        placeholder="Enter 4-digit PIN"
+                        maxlength="4"
+                        required
+                    >
+                </div>
+
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+                <button type="submit" class="btn btn-primary btn-login">
+                    Login
+                </button>
+            </form>
+
+            <div class="login-info">
+                <p><strong>Demo Credentials:</strong></p>
+                <ul>
+                    <li>Staff 1 - PIN: 1234</li>
+                    <li>Staff 2 - PIN: 5678</li>
+                    <li>Staff 3 - PIN: 9012</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const staffName = document.getElementById('staffName').value;
+            const pin = document.getElementById('pin').value;
+            const errorDiv = document.getElementById('errorMessage');
+            
+            if (!staffName || !pin) {
+                errorDiv.textContent = 'Please fill in all fields';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    staff_name: staffName,
+                    pin: pin
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error('Invalid credentials');
+                }
+            })
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '/billing';
+                }
+            })
+            .catch(error => {
+                errorDiv.textContent = 'Invalid staff name or PIN';
+                errorDiv.style.display = 'block';
+                document.getElementById('pin').value = '';
+            });
+        }
+
+        // Allow only numeric input for PIN
+        document.getElementById('pin').addEventListener('keypress', function(e) {
+            if (!/[0-9]/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

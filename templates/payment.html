@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Vegetable Billing System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="payment-page">
+    <header class="header">
+        <div class="header-content">
+            <h1>💳 Payment</h1>
+            <a href="/billing" class="btn btn-sm btn-logout">Back to Billing</a>
+        </div>
+    </header>
+
+    <div class="payment-container">
+        <div class="payment-content">
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <h2>Order Summary</h2>
+                <div id="orderItems" class="order-items">
+                    <!-- Items will be loaded here -->
+                </div>
+                <div class="summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">₹0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total Amount:</span>
+                        <span id="total">₹0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Methods -->
+            <div class="payment-methods">
+                <h2>Select Payment Method</h2>
+                
+                <div class="payment-options">
+                    <div class="payment-option">
+                        <input type="radio" id="cash" name="paymentMethod" value="Cash" checked>
+                        <label for="cash" class="payment-label">
+                            <span class="payment-icon">💵</span>
+                            <span class="payment-name">Cash</span>
+                            <span class="payment-desc">Pay with cash</span>
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="upi" name="paymentMethod" value="UPI">
+                        <label for="upi" class="payment-label">
+                            <span class="payment-icon">📱</span>
+                            <span class="payment-name">UPI</span>
+                            <span class="payment-desc">Google Pay, PhonePe, Paytm</span>
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="card" name="paymentMethod" value="Card">
+                        <label for="card" class="payment-label">
+                            <span class="payment-icon">💳</span>
+                            <span class="payment-name">Card</span>
+                            <span class="payment-desc">Credit/Debit Card</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- UPI Details (Hidden by default) -->
+                <div id="upiDetails" class="payment-details" style="display: none;">
+                    <input type="text" id="upiId" placeholder="Enter UPI ID (e.g., user@paytm)" class="form-control">
+                </div>
+
+                <!-- Card Details (Hidden by default) -->
+                <div id="cardDetails" class="payment-details" style="display: none;">
+                    <input type="text" id="cardNumber" placeholder="Card Number" class="form-control" maxlength="16">
+                    <div class="row">
+                        <input type="text" id="cardExpiry" placeholder="MM/YY" class="form-control" maxlength="5">
+                        <input type="text" id="cardCVV" placeholder="CVV" class="form-control" maxlength="3">
+                    </div>
+                    <input type="text" id="cardName" placeholder="Cardholder Name" class="form-control">
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="payment-actions">
+                    <button id="cancelBtn" class="btn btn-secondary btn-block">
+                        Cancel Order
+                    </button>
+                    <button id="completeBtn" class="btn btn-success btn-block">
+                        Complete Payment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Modal -->
+    <div id="processingModal" class="modal" style="display: none;">
+        <div class="modal-content modal-center">
+            <div class="processing-spinner"></div>
+            <p>Processing Payment...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+    <script>
+        let cartItems = [];
+        let totalAmount = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get cart from sessionStorage
+            const savedCart = sessionStorage.getItem('cart');
+            if (savedCart) {
+                try {
+                    cartItems = JSON.parse(savedCart);
+                } catch (e) {
+                    console.error('Error parsing saved cart:', e);
+                    cartItems = [];
+                }
+            }
+
+            // If no cart items, redirect back to billing
+            if (cartItems.length === 0) {
+                alert('No items in cart. Please add items first.');
+                window.location.href = '/billing';
+                return;
+            }
+
+            displayOrderSummary();
+            setupPaymentMethodListeners();
+        });
+
+        function displayOrderSummary() {
+            const itemsContainer = document.getElementById('orderItems');
+            itemsContainer.innerHTML = '';
+
+            totalAmount = 0;
+
+            cartItems.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                totalAmount += itemTotal;
+
+                const itemRow = document.createElement('div');
+                itemRow.className = 'order-item';
+                itemRow.innerHTML = `
+                    <div class="item-details">
+                        <img src="${item.image}" alt="${item.name}" class="item-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect fill=%22%23ddd%22 width=%2240%22 height=%2240%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2220%22 text-anchor=%22middle%22 dy=%22.3em%22%3E🥕%3C/text%3E%3C/svg%3E'">
+                        <div class="item-info">
+                            <span class="item-name">${item.name}</span>
+                            <span class="item-qty">${item.quantity} ${item.unit}</span>
+                        </div>
+                    </div>
+                    <span class="item-price">₹${itemTotal.toFixed(2)}</span>
+                `;
+                itemsContainer.appendChild(itemRow);
+            });
+
+            document.getElementById('subtotal').textContent = '₹' + totalAmount.toFixed(2);
+            document.getElementById('total').textContent = '₹' + totalAmount.toFixed(2);
+        }
+
+        function setupPaymentMethodListeners() {
+            document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    // Hide all details
+                    document.getElementById('upiDetails').style.display = 'none';
+                    document.getElementById('cardDetails').style.display = 'none';
+
+                    // Show selected method details
+                    if (this.value === 'UPI') {
+                        document.getElementById('upiDetails').style.display = 'block';
+                    } else if (this.value === 'Card') {
+                        document.getElementById('cardDetails').style.display = 'block';
+                    }
+                });
+            });
+        }
+
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            if (confirm('Cancel this order?')) {
+                window.location.href = '/billing';
+            }
+        });
+
+        document.getElementById('completeBtn').addEventListener('click', function() {
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+            
+            // Validate payment details if needed
+            if (paymentMethod === 'UPI' && !document.getElementById('upiId').value) {
+                alert('Please enter UPI ID');
+                return;
+            }
+
+            if (paymentMethod === 'Card') {
+                const cardNumber = document.getElementById('cardNumber').value;
+                const cardExpiry = document.getElementById('cardExpiry').value;
+                const cardCVV = document.getElementById('cardCVV').value;
+                const cardName = document.getElementById('cardName').value;
+
+                if (!cardNumber || !cardExpiry || !cardCVV || !cardName) {
+                    alert('Please fill all card details');
+                    return;
+                }
+
+                if (cardNumber.length !== 16 || !(/^\d+$/.test(cardNumber))) {
+                    alert('Invalid card number');
+                    return;
+                }
+
+                if (!(/^\d{2}\/\d{2}$/.test(cardExpiry))) {
+                    alert('Invalid expiry date (MM/YY)');
+                    return;
+                }
+
+                if (cardCVV.length !== 3 || !(/^\d+$/.test(cardCVV))) {
+                    alert('Invalid CVV');
+                    return;
+                }
+            }
+
+            processPayment(paymentMethod);
+        });
+
+        function processPayment(paymentMethod) {
+            document.getElementById('processingModal').style.display = 'flex';
+
+            fetch('/payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    cart: cartItems,
+                    payment_method: paymentMethod
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('processingModal').style.display = 'none';
+                if (data.success) {
+                    // Clear cart
+                    sessionStorage.removeItem('cart');
+                    // Redirect to receipt
+                    window.location.href = `/receipt/${data.bill_id}`;
+                } else {
+                    alert('Payment failed: ' + data.message);
+                }
+            })
+            .catch(error => {
+                document.getElementById('processingModal').style.display = 'none';
+                console.error('Error:', error);
+                alert('Error processing payment');
+            });
+        }
+    </script>
+</body>
+</html>

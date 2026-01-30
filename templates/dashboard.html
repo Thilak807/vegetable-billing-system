@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Vegetable Billing System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="dashboard-page">
+    <header class="header">
+        <div class="header-content">
+            <h1>📊 Dashboard</h1>
+            <div class="header-info">
+                <span class="staff-info">👤 {{ staff_name }}</span>
+                <a href="/billing" class="btn btn-sm btn-primary">Back to Billing</a>
+                <a href="/logout" class="btn btn-sm btn-logout">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <h2>Sales Statistics</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalSales">0</div>
+                <div class="stat-label">Total Bills</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="totalRevenue">₹0</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="avgBill">₹0</div>
+                <div class="stat-label">Average Bill Value</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="totalItems">0</div>
+                <div class="stat-label">Items Sold</div>
+            </div>
+        </div>
+
+        <h2>Recent Bills</h2>
+        <div id="recentBills" class="recent-bills" style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <p style="text-align: center; color: #999;">Loading recent bills...</p>
+        </div>
+    </div>
+
+    <script>
+        // Load dashboard data
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+        });
+
+        function loadDashboardData() {
+            // In a real application, you would fetch this from the backend
+            // For now, we'll show a message that real-time sync is not available
+            document.getElementById('recentBills').innerHTML = `
+                <div style="text-align: center; padding: 40px 20px;">
+                    <p style="font-size: 16px; color: #666;">
+                        Dashboard data is not available in this version.
+                    </p>
+                    <p style="font-size: 14px; color: #999;">
+                        In a production system, this would show real-time sales data, 
+                        recent bills, and analytics.
+                    </p>
+                    <a href="/billing" class="btn btn-primary" style="margin-top: 20px;">
+                        Go to Billing
+                    </a>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-01-30T12:40:31.502002",
+  "staff": "staff1",
+  "items": [
+    {
+      "id": 1,
+      "name": "Tomato",
+      "price": 30,
+      "quantity": 0.5,
+      "unit": "kg",
+      "image": "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=300&h=300&fit=crop"
+    }
+  ],
+  "total": 15.0,
+  "payment_method": "Cash"
+}

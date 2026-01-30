@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing - Vegetable Billing System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="billing-page">
+    <header class="header">
+        <div class="header-content">
+            <h1>🛒 Vegetable Billing</h1>
+            <div class="header-info">
+                <span class="staff-info">👤 {{ staff_name }}</span>
+                <a href="/logout" class="btn btn-sm btn-logout">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="billing-container">
+        <!-- Products Section -->
+        <div class="products-section">
+            <h2>Select Vegetables</h2>
+            <div id="productsGrid" class="products-grid">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Cart Section -->
+        <div class="cart-section">
+            <h2>🛒 Shopping Cart</h2>
+            <div id="cartItems" class="cart-items">
+                <p class="empty-cart">Cart is empty</p>
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">₹0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (0%):</span>
+                    <span id="tax">₹0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span id="total">₹0.00</span>
+                </div>
+            </div>
+
+            <div class="cart-actions">
+                <button id="clearCartBtn" class="btn btn-secondary btn-block">
+                    Clear Cart
+                </button>
+                <button id="proceedBtn" class="btn btn-success btn-block" disabled>
+                    Proceed to Payment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quantity Modal -->
+    <div id="quantityModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalProductName"></h3>
+                <button class="close-btn" onclick="closeQuantityModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="quantity-display">
+                    <span id="quantityValue">1</span> <span id="quantityUnit">kg</span>
+                </div>
+                
+                <div class="price-display">
+                    <span>Price per unit:</span>
+                    <span id="unitPrice">₹0</span>
+                </div>
+
+                <div class="total-price-display">
+                    <span>Total:</span>
+                    <span id="totalPrice">₹0</span>
+                </div>
+
+                <div class="quick-buttons">
+                    <button class="qty-btn" onclick="setQuantity(0.5)">0.5</button>
+                    <button class="qty-btn" onclick="setQuantity(1)">1</button>
+                    <button class="qty-btn" onclick="setQuantity(2)">2</button>
+                    <button class="qty-btn" onclick="setQuantity(5)">5</button>
+                    <button class="qty-btn" onclick="setQuantity(10)">10</button>
+                </div>
+
+                <div class="quantity-input-group">
+                    <button class="qty-adjust-btn" onclick="decreaseQuantity()">-</button>
+                    <input 
+                        type="number" 
+                        id="quantityInput" 
+                        class="quantity-input" 
+                        value="1" 
+                        min="0.5" 
+                        step="0.5"
+                        onchange="updateTotalPrice()"
+                        onkeyup="updateTotalPrice()"
+                    >
+                    <button class="qty-adjust-btn" onclick="increaseQuantity()">+</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeQuantityModal()">
+                    Cancel
+                </button>
+                <button class="btn btn-primary" onclick="addToCart()">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+    <script>
+        let currentProduct = null;
+        let products = [];
+
+        // Load products on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+        });
+
+        function loadProducts() {
+            fetch('/api/products')
+                .then(response => response.json())
+                .then(data => {
+                    products = data;
+                    displayProducts();
+                })
+                .catch(error => console.error('Error loading products:', error));
+        }
+
+        function displayProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22%3E%3Crect fill=%22%23ddd%22 width=%22120%22 height=%22120%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2240%22 text-anchor=%22middle%22 dy=%22.3em%22%3E🥕%3C/text%3E%3C/svg%3E'">
+                    <h3 class="product-name">${product.name}</h3>
+                    <p class="product-unit">Per ${product.unit}</p>
+                    <p class="product-price">₹${product.price}</p>
+                    <button class="btn btn-primary btn-add" onclick="openQuantityModal(${product.id})">
+                        Add to Cart
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openQuantityModal(productId) {
+            currentProduct = products.find(p => p.id === productId);
+            if (!currentProduct) return;
+
+            document.getElementById('modalProductName').textContent = currentProduct.name;
+            document.getElementById('quantityValue').textContent = '1';
+            document.getElementById('quantityUnit').textContent = currentProduct.unit;
+            document.getElementById('unitPrice').textContent = '₹' + currentProduct.price;
+            document.getElementById('quantityInput').value = 1;
+            updateTotalPrice();
+
+            document.getElementById('quantityModal').style.display = 'flex';
+        }
+
+        function closeQuantityModal() {
+            document.getElementById('quantityModal').style.display = 'none';
+            currentProduct = null;
+        }
+
+        function setQuantity(qty) {
+            document.getElementById('quantityInput').value = qty;
+            updateTotalPrice();
+        }
+
+        function increaseQuantity() {
+            const input = document.getElementById('quantityInput');
+            input.value = parseFloat(input.value) + 0.5;
+            updateTotalPrice();
+        }
+
+        function decreaseQuantity() {
+            const input = document.getElementById('quantityInput');
+            const newValue = parseFloat(input.value) - 0.5;
+            if (newValue >= 0.5) {
+                input.value = newValue;
+                updateTotalPrice();
+            }
+        }
+
+        function updateTotalPrice() {
+            if (!currentProduct) return;
+            const quantity = parseFloat(document.getElementById('quantityInput').value) || 0;
+            const total = quantity * currentProduct.price;
+            document.getElementById('quantityValue').textContent = quantity;
+            document.getElementById('totalPrice').textContent = '₹' + total.toFixed(2);
+        }
+
+        function addToCart() {
+            if (!currentProduct) return;
+            const quantity = parseFloat(document.getElementById('quantityInput').value) || 0;
+            if (quantity < 0.5) {
+                alert('Quantity must be at least 0.5');
+                return;
+            }
+
+            addItemToCart({
+                id: currentProduct.id,
+                name: currentProduct.name,
+                price: currentProduct.price,
+                quantity: quantity,
+                unit: currentProduct.unit,
+                image: currentProduct.image
+            });
+
+            closeQuantityModal();
+        }
+
+        // Clear cart
+        document.getElementById('clearCartBtn').addEventListener('click', function() {
+            if (confirm('Clear all items from cart?')) {
+                clearCart();
+            }
+        });
+
+        // Proceed to payment
+        document.getElementById('proceedBtn').addEventListener('click', function() {
+            const cart = getCart();
+            if (cart.length > 0) {
+                // Save cart to sessionStorage for payment page
+                sessionStorage.setItem('cart', JSON.stringify(cart));
+                // Redirect to payment page
+                window.location.href = '/payment';
+            } else {
+                alert('Please add items to cart first');
+            }
+        });
+
+        // Update cart display on page load
+        updateCartDisplay();
+    </script>
+</body>
+</html>

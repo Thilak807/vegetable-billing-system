@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "name": "Tomato",
+    "price": 30,
+    "image": "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=300&h=300&fit=crop",
+    "unit": "kg"
+  },
+  {
+    "id": 2,
+    "name": "Onion",
+    "price": 40,
+    "image": "https://images.unsplash.com/photo-1599599810694-b5ac4dd4e4a9?w=300&h=300&fit=crop",
+    "unit": "kg"
+  },
+  {
+    "id": 3,
+    "name": "Potato",
+    "price": 25,
+    "image": "https://images.unsplash.com/photo-1596103442097-8475f7db8d93?w=300&h=300&fit=crop",
+    "unit": "kg"
+  },
+  {
+    "id": 4,
+    "name": "Carrot",
+    "price": 50,
+    "image": "https://images.unsplash.com/photo-1585518419759-acb3e4ee05e8?w=300&h=300&fit=crop",
+    "unit": "kg"
+  },
+  {
+    "id": 5,
+    "name": "Cucumber",
+    "price": 20,
+    "image": "https://images.unsplash.com/photo-1590781033100-9f60a05a013d?w=300&h=300&fit=crop",
+    "unit": "piece"
+  },
+  {
+    "id": 6,
+    "name": "Broccoli",
+    "price": 60,
+    "image": "https://images.unsplash.com/photo-1614707267537-b85faf00021b?w=300&h=300&fit=crop",
+    "unit": "kg"
+  },
+  {
+    "id": 7,
+    "name": "Bell Pepper",
+    "price": 80,
+    "image": "https://images.unsplash.com/photo-1599599810694-b5ac4dd4e4a9?w=300&h=300&fit=crop",
+    "unit": "kg"
+  },
+  {
+    "id": 8,
+    "name": "Spinach",
+    "price": 35,
+    "image": "https://images.unsplash.com/photo-1599599810694-b5ac4dd4e4a9?w=300&h=300&fit=crop",
+    "unit": "kg"
+  },
+  {
+    "id": 9,
+    "name": "Garlic",
+    "price": 100,
+    "image": "https://images.unsplash.com/photo-1599599810694-b5ac4dd4e4a9?w=300&h=300&fit=crop",
+    "unit": "kg"
+  },
+  {
+    "id": 10,
+    "name": "Corn",
+    "price": 45,
+    "image": "https://images.unsplash.com/photo-1599599810694-b5ac4dd4e4a9?w=300&h=300&fit=crop",
+    "unit": "piece"
+  },
+  {
+    "id": 11,
+    "name": "Lettuce",
+    "price": 40,
+    "image": "https://images.unsplash.com/photo-1599599810694-b5ac4dd4e4a9?w=300&h=300&fit=crop",
+    "unit": "kg"
+  },
+  {
+    "id": 12,
+    "name": "Pumpkin",
+    "price": 55,
+    "image": "https://images.unsplash.com/photo-1599599810694-b5ac4dd4e4a9?w=300&h=300&fit=crop",
+    "unit": "kg"
+  }
+]
